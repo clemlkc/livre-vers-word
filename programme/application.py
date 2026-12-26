@@ -21,7 +21,7 @@ RACINE = Path(os.environ.get("LIVRE_VERS_WORD") or Path.home() / "Livres transcr
 INTERFACE = Path(__file__).with_name("interface")
 PORT = int(os.environ.get("LIVRE_VERS_WORD_PORT") or 8765)
 NOM = "livre-vers-word"
-VERSION = 6  # à augmenter à chaque mise à jour livrée
+VERSION = 7  # à augmenter à chaque mise à jour livrée
 TYPES = {
     ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
     ".js": "text/javascript; charset=utf-8", ".jpg": "image/jpeg", ".ico": "image/x-icon",

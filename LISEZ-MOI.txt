@@ -73,10 +73,10 @@ La première ouverture peut prendre quelques secondes.
    Comptez plusieurs secondes par page.
 
 4. Regardez les pages
-   Elles se rangent toutes seules, dans l'ordre, en deux groupes :
+   Elles se rangent toutes seules, dans l'ordre, en trois groupes :
+   tout en haut, les pages sans numéro : ouvrez-les pour indiquer le leur ;
    en jaune foncé, celles à vérifier ou corriger ; en vert, celles qui sont bonnes.
-   Une page filmée deux fois
-   n'apparaît qu'une fois. Une page manquante est signalée.
+   Une page filmée deux fois n'apparaît qu'une fois. Une page manquante est signalée.
    Cliquez sur une page pour comparer le texte à la photo et le corriger.
    Les mots à vérifier sont surlignés. « Aller au suivant » passe de l'un
    à l'autre. « Ce mot est juste » l'accepte sur toutes les pages du livre.
@@ -85,6 +85,7 @@ La première ouverture peut prendre quelques secondes.
    Les mots acceptés sont dans « Dictionnaire du livre » : retirez-y un mot
    accepté par erreur.
    Quand une page est bonne, cliquez sur « Valider la page » : elle passe en vert.
+   Le titre rappelé en haut des pages (livre ou chapitre en cours) est retiré.
    Les petits numéros de note en exposant sont retirés du texte.
    Les astérisques restent : la note du bas de la page est placée juste après,
    entre parenthèses. Exemple : Pompidou* (Premier ministre de 1962 à 1968).
@@ -125,6 +126,11 @@ DANS WORD
 ---------
 
 Le document ne contient que le texte du livre : ni page de titre, ni sommaire.
+
+Les petits titres placés au milieu du texte ont leur propre style, « Titre 2 ».
+Il en manque un ? Cliquez dessus dans Word et choisissez ce style.
+Livre déjà transcrit : pour repérer aussi les titres seulement en gras,
+cliquez sur « Transcrire à nouveau ».
 
 Un chapitre n'a pas été reconnu ? Cliquez sur son titre dans Word,
 puis choisissez le style « Titre 1 » dans l'onglet Accueil.

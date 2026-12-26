@@ -251,8 +251,10 @@ main { min-width: 0; padding: 2.5rem clamp(1rem, 4vw, 3.5rem) 0; }
 .intervalle input { width: 9rem; }
 
 #grille-pages { display: grid; gap: 2.5rem; }
-.groupe { --code: var(--ambre); }
+.groupe, .a-verifier { --code: var(--ambre); }
 .valides { --code: var(--accent); }
+.sans-numero { --code: var(--encre); grid-column: 1 / -1; } /* le cadre de chaque page garde sa couleur d'état */
+.groupe .aide { margin-bottom: 1rem; }
 .groupe h3 { margin-bottom: 1rem; padding-bottom: .5rem; border-bottom: 3px solid var(--code); color: var(--code); }
 .groupe ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 1.5rem 1.25rem; }
 .page { display: flex; flex-direction: column; min-width: 0; }

@@ -446,20 +446,25 @@ function afficherPages() {
   garderFocus(grille, () => grille.replaceChildren(...groupesPages(pages)));
 }
 
-/* Deux groupes, chacun dans l'ordre du livre : ce qui reste à vérifier, puis ce qui est bon. */
+/* Trois groupes, chacun dans l'ordre du livre : les pages sans numéro, ce qui reste à vérifier,
+   puis ce qui est bon. */
 function groupesPages(pages) {
   const cartes = cartesPages(pages);
   const groupe = (titre, classe, contenu) => (contenu.length ? [creer("section", { className: `groupe ${classe}` },
     creer("h3", { textContent: titre }), creer("ol", {}, ...contenu))] : []);
-  const restantes = pages.filter((p) => p.a_verifier).length;
+  const numerotees = pages.filter((p) => p.numero);
+  const restantes = numerotees.filter((p) => p.a_verifier).length;
+  const [sans] = groupe(`Sans numéro : ${pluriel(pages.length - numerotees.length, "page")}`, "sans-numero", cartes.sansNumero);
+  sans?.firstChild.after(creer("p", { className: "aide", textContent: "Ouvrez une page pour indiquer son numéro. Sans numéro, elle reste entre ses voisines de prise de vue dans le document." }));
   return [
+    ...(sans ? [sans] : []),
     ...groupe(restantes ? `À vérifier ou corriger : ${pluriel(restantes, "page")}` : "Pages manquantes", "a-verifier", cartes.aVerifier),
-    ...groupe(`Valides : ${pluriel(pages.length - restantes, "page")}`, "valides", cartes.valides),
+    ...groupe(`Valides : ${pluriel(numerotees.length - restantes, "page")}`, "valides", cartes.valides),
   ];
 }
 
 function cartesPages(pages) {
-  const cartes = { aVerifier: [], valides: [] };
+  const cartes = { sansNumero: [], aVerifier: [], valides: [] };
   const trous = new Map((livre?.manquantes || []).map(([a, b]) => [b + 1, [a, b]]));
   for (const p of pages) {
     if (trous.has(p.numero)) {
@@ -486,7 +491,8 @@ function cartesPages(pages) {
       p.corrections.length ? pluriel(p.corrections.length, "correction") + (p.corrections.length > 1 ? " automatiques" : " automatique") : "",
       p.validee && !p.a_verifier ? "validée par vous" : p.corrigee ? "corrigée" : "",
     ].filter(Boolean);
-    cartes[p.a_verifier ? "aVerifier" : "valides"].push(creer("li", { className: p.incluse ? "page" : "page exclue" },
+    const etatPage = p.a_verifier ? "a-verifier" : "valides";
+    cartes[!p.numero ? "sansNumero" : p.a_verifier ? "aVerifier" : "valides"].push(creer("li", { className: `page ${etatPage}${p.incluse ? "" : " exclue"}` },
       lire,
       creer("label", {}, case_, p.numero ? creer("span", {}, creer("span", { className: "hors-ecran", textContent: "Page " }), String(p.numero)) : "Sans numéro"),
       ...notes.map((n) => creer("p", { textContent: n })), supprimer));
@@ -551,7 +557,8 @@ function ouvrirPage(id) {
   $("lecteur-etat").textContent = "";
   remplirLecteur();
   if (!$("lecteur").open) {
-    ordreLecture = [...livre.pages.filter((p) => p.a_verifier), ...livre.pages.filter((p) => !p.a_verifier)].map((p) => p.id);
+    const rang = (p) => (!p.numero ? 0 : p.a_verifier ? 1 : 2);
+    ordreLecture = [...livre.pages].sort((a, b) => rang(a) - rang(b)).map((p) => p.id);
     completerLecteur(pageCourante());
     $("lecteur").showModal();
   }

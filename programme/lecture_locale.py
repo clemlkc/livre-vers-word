@@ -39,6 +39,7 @@ class Ligne:
     y_droite: float
     hauteur: float
     confiance: float = 1.0  # donnée par la lecture, de 0 à 1
+    trait: float = 0.0  # épaisseur des lettres, en pixels ; 0 si elle n'a pas été mesurée
 
     @property
     def y(self):
@@ -96,18 +97,30 @@ def moteur():
     return _local.moteur
 
 
-def signes_sureleves(image, boite):
-    """Abscisses (0 à 1) des petits signes surélevés d'une ligne, comme un appel de note."""
+def encre_ligne(image, boite):
+    """Une ligne redressée, haute de 64 pixels, en blanc sur noir ; None si elle est trop courte."""
     haut = float(np.hypot(*(boite[3] - boite[0])))
     large = float(np.hypot(*(boite[1] - boite[0])))
     H, W = 64, int(64 * large / max(haut, 1))
     if W < H:
-        return []
+        return None
     M = cv2.getPerspectiveTransform(np.float32(boite), np.float32([[0, 0], [W, 0], [W, H], [0, H]]))
     gris = cv2.cvtColor(cv2.warpPerspective(image, M, (W, H), flags=cv2.INTER_CUBIC), cv2.COLOR_BGR2GRAY)
     fond = cv2.GaussianBlur(cv2.dilate(gris, np.ones((15, 15), np.uint8)), (0, 0), 12)
     gris = cv2.divide(gris, fond, scale=255)
     _, encre = cv2.threshold(gris, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+    return encre
+
+
+def epaisseur(encre, hauteur):
+    """Épaisseur moyenne des traits, en pixels de l'image : elle trahit les caractères gras."""
+    contour = cv2.countNonZero(cv2.morphologyEx(encre, cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8)))
+    return round(2 * cv2.countNonZero(encre) / max(1, contour) * 2 * hauteur / len(encre), 2)
+
+
+def signes_sureleves(encre):
+    """Abscisses (0 à 1) des petits signes surélevés d'une ligne, comme un appel de note."""
+    H, W = encre.shape
     _, _, formes, _ = cv2.connectedComponentsWithStats(encre, connectivity=8)
     formes = [f for f in formes[1:] if f[4] > 12]
     lettres = np.array([f for f in formes if f[3] > 0.22 * H])
@@ -186,17 +199,21 @@ def lire_lignes(image, avec_texte=True):
     signes = (r.word_results if avec_texte else None) or [()] * len(r.boxes)
     for boite, texte, score, mots in zip(boites, textes, scores, signes):
         hg, hd, bd, bg = boite
+        trait = 0.0
         if mots:
             sens = (hd - hg) / max(1.0, float(np.hypot(*(hd - hg))) ** 2)
             places = [float((np.mean(m[2], axis=0) - hg) @ sens) for m in mots]
-            texte = retirer_sureleves(texte, places, signes_sureleves(image, boite))
+            encre = encre_ligne(image, boite)
+            if encre is not None:
+                trait = epaisseur(encre, float(np.hypot(*(bg - hg))))
+                texte = retirer_sureleves(texte, places, signes_sureleves(encre))
         if texte.strip():
             lignes.append(Ligne(
                 texte.strip(),
                 gauche=float(hg[0] + bg[0]) / 2, droite=float(hd[0] + bd[0]) / 2,
                 y_gauche=float(hg[1] + bg[1]) / 2, y_droite=float(hd[1] + bd[1]) / 2,
                 hauteur=float(np.hypot(*(np.array(bg) - np.array(hg)))),
-                confiance=round(float(score), 3),
+                confiance=round(float(score), 3), trait=trait,
             ))
     return lignes
 
@@ -646,6 +663,10 @@ class Mesures:
         ecarts = np.diff([r[0].y_gauche for r in rangees])
         interligne = float(np.median(ecarts)) if len(ecarts) >= 5 else 1.5 * h
         self.apres = np.append(ecarts / interligne, 99.0)
+        hauteurs = np.array([np.median([l.hauteur for l in r]) for r in rangees])
+        self.taille = hauteurs / np.median(hauteurs)
+        traits = np.array([np.mean([l.trait for l in r]) for r in rangees])
+        self.gras = traits / (np.median(traits) or 1)
 
     def centree(self, i):
         return (
@@ -663,6 +684,53 @@ class Mesures:
         suivante = i + 1 < len(self.textes) and self.centree(i + 1)
         isolee = en_haut or self.apres[i - 1] > 1.5
         return isolee and (self.apres[i] > 1.4 or suivante)
+
+
+FIN_DE_PHRASE = re.compile(r"[.!?…»”):*]$")
+
+
+def petits_titres(m):
+    """Rangées qui forment un petit titre au milieu du texte : {rangée: première rangée du titre}.
+
+    Un petit titre est court, sans point final, entre une phrase finie et une phrase qui commence.
+    Il faut en plus un signe visible : gras, grands caractères, majuscules, centrage ou espace.
+    """
+    n, trouves = len(m.textes), {}
+
+    def possible(i):
+        t = m.textes[i]
+        lettres = [c for c in t if c.isalpha()]
+        return (
+            len(lettres) >= 3 and len(t) <= 90 and not re.search(r"[.,;:\-–—]$", t)
+            and not re.match(r"[-–—*•]", t)
+        )
+
+    def marquee(i):
+        lettres = [c for c in m.textes[i] if c.isalpha()]
+        return m.gras[i] > 1.2 or m.taille[i] > 1.25 or (len(lettres) > 3 and all(c.isupper() for c in lettres))
+
+    def debut_de_phrase(i):
+        return bool(re.match(r"[^\w]*(\d|[^\W\d_])", m.textes[i])) and not re.match(r"[^\w]*[a-zà-öø-ÿœ]", m.textes[i])
+
+    i = 0
+    while i < n - 1:
+        fin = i  # un titre long tient sur deux ou trois rangées semblables
+        while marquee(i) and fin + 1 < n - 1 and fin < i + 2 and marquee(fin + 1) and m.apres[fin] < 1.5:
+            fin += 1
+        suite = fin + 1
+        corps = not marquee(suite) and (m.reste[suite] < 0.15 * m.largeur or FIN_DE_PHRASE.search(m.textes[suite]))
+        court = m.retrait[i] + m.reste[i] > 0.12 * m.largeur
+        a_droite = m.retrait[i] > 0.3 * m.largeur and not m.centree(i)  # une signature, une date
+        ecart = m.apres[i - 1] > 1.3 if i else m.apres[fin] > 1.25
+        visible = marquee(i) or (court and (ecart or m.centree(i)))
+        if (
+            visible and corps and not a_droite
+            and all(possible(k) for k in range(i, fin + 1)) and debut_de_phrase(i) and debut_de_phrase(suite)
+            and (i == 0 or i - 1 in trouves or FIN_DE_PHRASE.search(m.textes[i - 1]))
+        ):
+            trouves.update({k: i for k in range(i, fin + 1)})
+        i = fin + 1
+    return trouves
 
 
 def gene(rangees):
@@ -725,6 +793,7 @@ def composer(rangees, langue):
     m = Mesures(rangees)
     blocs, trous = [], []
     en_haut, apres_titre, suite = True, False, False
+    petits = petits_titres(m)
     for i, texte in enumerate(m.textes):
         if re.fullmatch(r"[*•⁂·\s]+", texte):
             blocs.append("* * *")
@@ -740,6 +809,13 @@ def composer(rangees, langue):
             else:
                 blocs.append("### " + texte)
             apres_titre = True
+            continue
+        if i in petits and not m.mot_cle(i):
+            if petits[i] < i and blocs[-1].startswith("### "):
+                blocs[-1] = joindre(blocs[-1], texte, langue)
+            else:
+                blocs.append("### " + texte)
+            en_haut, apres_titre = False, True
             continue
         if i == 0:
             suite = m.retrait[i] <= 0.4
@@ -824,41 +900,88 @@ def ressemble(a, b):
     return a == b or difflib.SequenceMatcher(None, a, b).ratio() > 0.85
 
 
+def numero_isole(texte):
+    """Numéro de page seul sur sa rangée, même avec un « o » lu pour un zéro ; sinon une chaîne vide."""
+    nu = re.sub(r"^\W+|\W+$", "", texte)
+    if re.fullmatch(r"[\doOlI]{2,4}", nu) and re.search(r"\d", nu):
+        nu = nu.translate(str.maketrans("oOlI", "0011"))
+    return nu if re.fullmatch(r"\d{1,4}", nu) else ""
+
+
+def haut_de_page(m, sommets, numero_en_haut):
+    """La première rangée rappelle-t-elle le livre ou le chapitre en cours ?
+
+    Rend 2 si elle revient sur d'autres pages, 1 si seule sa forme la trahit, sinon 0.
+    `sommets` décrit les premières rangées de toutes les pages : [(clé, écart, taille)].
+    """
+    if len(m.textes) < 2:
+        return 0
+    haut, suivante = m.textes[0], m.textes[1]
+    avec_numero = re.search(r"^\d{2,4}\s+\D|\D\s+\d{2,4}$", haut)
+    court = m.retrait[0] + m.reste[0] > 0.12 * m.largeur or (
+        # Titre d'un côté, numéro de l'autre : la rangée est large, mais presque vide.
+        avec_numero and len(haut) < 0.75 * np.median([len(t) for t in m.textes])
+    )
+    if not cle(haut) or not court or re.match(r"[-–—•*]", haut) or re.search(r"[.,;:!-]$", haut):
+        return 0
+
+    # Une autre photo de la même page ne prouve rien : le texte qui suit doit être différent.
+    suite = [cle(t) for t in m.textes[2:4]]
+    ailleurs = [
+        d[k][1] for d in sommets for k in range(min(3, len(d) - 1))
+        if ressemble(cle(haut), d[k][0]) and not any(ressemble(t, x[0]) for t in suite for x in d[k + 2:k + 4])
+    ]
+    # Au début du chapitre, le même titre est plus grand ou plus détaché du texte : on le garde.
+    ouverture = m.apres[0] > 1.4 * np.median(ailleurs or [99]) or m.taille[0] > 1.3
+    if ailleurs and not ouverture:
+        return 2
+    if m.mot_cle(0) or m.centree(1) or m.apres[0] > 4:
+        return 0
+    if avec_numero or re.match(r"[^\w]*[a-zà-öø-ÿœ]", suivante):
+        return int(m.apres[0] > 1.15)
+    if m.gras[0] > 1.12 or m.taille[0] > 1.3:
+        return 0  # un petit titre qui se trouve en haut de la page
+    return int(m.apres[0] > 1.15 or numero_en_haut or m.centree(0))
+
+
 def finaliser(colonnes_par_image, langue):
     """{image: [Colonne]} -> ({image: [PageLue]}, titres courants retirés)."""
-    # Le titre courant revient en haut des pages ; on regarde les 3 premières lignes de chacune.
-    debuts = [
-        [cle(texte_rangee(r)) for r in c.rangees[:3]]
-        for colonnes in colonnes_par_image.values() for c in colonnes
-    ]
-    resultats, courants, vues = {}, [], []
+    sommets = []
+    for c in (c for colonnes in colonnes_par_image.values() for c in colonnes):
+        m = Mesures(c.rangees)
+        # Le numéro peut occuper seul la première rangée : il ne compte pas.
+        sommets.append([
+            x for x in zip(map(cle, m.textes), m.apres, m.taille) if x[0]
+        ][:6])
+    resultats, courants = {}, []
     for image, colonnes in colonnes_par_image.items():
         pages = []
         for c in colonnes:
             rangees, numero, remarques = list(c.rangees), "", []
+            numero_en_haut = False
             m = Mesures(rangees)
-            if len(rangees) > 1 and re.fullmatch(r"\W*\d{1,4}\W*", m.textes[-1]):
-                numero = re.sub(r"\D", "", m.textes[-1])
+            if len(rangees) > 1 and numero_isole(m.textes[-1]):
+                numero = numero_isole(m.textes[-1])
                 rangees.pop()
             elif len(rangees) > 1 and re.fullmatch(r"\d{1,4}", m.textes[0]) and m.apres[0] < 3:
                 numero = m.textes[0]
                 rangees.pop(0)
+                numero_en_haut = True
 
-            if len(rangees) > 1:
+            for tour in range(2):  # le titre du livre et celui du chapitre sont parfois l'un sous l'autre
                 m = Mesures(rangees)
+                rappel = haut_de_page(m, sommets, numero_en_haut)
+                if not rappel or (tour and rappel < 2):
+                    break
                 haut = m.textes[0]
-                fois = sum(any(ressemble(cle(haut), d) for d in debut) for debut in debuts)
-                colle = m.apres[0] < 2.5 and not m.centree(1)
-                # « Prologue » ouvre un chapitre la première fois ; ensuite, c'est un titre courant.
-                deja_vu = any(ressemble(cle(haut), v) for v in vues)
-                if colle and (deja_vu or not m.mot_cle(0)) and (fois > 1 or m.centree(0)):
-                    rangees.pop(0)
-                    courants.append(re.sub(r"^\d+\s*|\s*\d+$", "", haut))
-                    numero = numero or "".join(re.findall(r"^\d+|\d+$", haut)[:1])
-                    if fois == 1:
-                        remarques.append(f"ligne de haut de page retirée : « {haut} »")
+                rangees.pop(0)
+                courants.append(re.sub(r"^\d+\s*|\s*\d+$", "", haut))
+                numero = numero or "".join(re.findall(r"^\d+|\d+$", haut)[:1])
+                if rappel == 1:
+                    remarques.append(f"ligne de haut de page retirée : « {haut} »")
+                if not numero and len(rangees) > 1 and re.fullmatch(r"\d{1,4}", texte_rangee(rangees[0])):
+                    numero = texte_rangee(rangees.pop(0))
 
-            vues += [cle(texte_rangee(x)) for x in c.rangees[:3]]
             toutes = rangees
             rangees, notes = separer_notes(rangees, langue)
             texte, suite, trous = composer(rangees, langue)
