@@ -1,0 +1,188 @@
+﻿LIVRE VERS WORD
+===============
+
+Ce logiciel transforme les vidéos, photos ou PDF d'un livre
+en un document Word : le texte complet, avec ses chapitres.
+
+C'est gratuit. Vos fichiers et vos textes restent sur votre ordinateur.
+Internet ne sert qu'à l'installation.
+
+
+INSTALLATION (une seule fois)
+-----------------------------
+
+1. Décompressez le dossier
+   Clic droit sur le fichier ZIP, puis « Extraire tout ».
+   Gardez ensuite ce dossier au même endroit : le logiciel est dedans.
+
+2. Installez Python, le moteur du logiciel (gratuit)
+   Copiez cette adresse dans votre navigateur :
+   https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe
+   Ouvrez le fichier téléchargé, puis cliquez sur « Install Now ».
+
+3. Double-cliquez sur « 1 - Installer »
+   Une fenêtre noire s'ouvre et du texte défile : c'est normal.
+   Attendez le message « Installation reussie ! ».
+
+   Windows affiche « Windows a protégé votre ordinateur » ?
+   Cliquez sur « Informations complémentaires », puis « Exécuter quand même ».
+
+
+METTRE À JOUR UNE ANCIENNE VERSION
+----------------------------------
+
+Vos livres, vos corrections et vos documents sont conservés : ils sont rangés
+à part, dans « Livres transcrits ». Ne supprimez pas ce dossier.
+
+Depuis la version 6, cliquez sur « Rechercher une mise à jour », en bas à gauche,
+puis sur « Installer la mise à jour ». Le logiciel se ferme et se rouvre seul.
+Il ne contacte GitHub que lorsque vous cliquez, et n'y envoie rien de vos livres.
+
+Depuis une version plus ancienne, ou si cela ne marche pas :
+
+1. Fermez le logiciel et attendez une minute.
+2. Décompressez le nouveau fichier ZIP dans un nouveau dossier.
+3. Dans ce dossier, double-cliquez sur « 1 - Installer ».
+   Le raccourci du Bureau ouvrira la nouvelle version, avec tous vos livres.
+4. Vérifiez que vos livres sont là, puis supprimez l'ancien dossier du logiciel.
+
+Une copie de vos données d'avant la mise à jour est gardée dans
+« Livres transcrits ». N'ouvrez plus l'ancienne version ensuite.
+
+
+UTILISATION
+-----------
+
+Double-cliquez sur « Livre vers Word », sur le Bureau.
+(Pas de raccourci sur le Bureau ? Utilisez « 2 - Livre vers Word ».)
+La première ouverture peut prendre quelques secondes.
+
+1. Créez un livre
+   Cliquez sur « Nouveau livre » et tapez son titre.
+   Ce titre donne son nom au document Word ; il n'est pas écrit dedans.
+   Sans titre, le logiciel prend celui qu'il lit en haut des pages.
+
+2. Déposez vos fichiers
+   Glissez-les dans la fenêtre, ou cliquez sur « Choisir des fichiers ».
+   Vidéos (MP4, MOV...), photos (JPEG, PNG, HEIC de l'iPhone) ou PDF.
+   Vous pouvez en déposer plusieurs à la fois.
+   Le logiciel en garde une copie : prévoyez la place sur le disque.
+
+3. Cliquez sur « Transcrire »
+   Vous voyez l'avancement de chaque fichier. Les suivants attendent leur tour.
+   Comptez plusieurs secondes par page.
+
+4. Regardez les pages
+   Elles se rangent toutes seules, dans l'ordre, en deux groupes :
+   en jaune foncé, celles à vérifier ou corriger ; en vert, celles qui sont bonnes.
+   Une page filmée deux fois
+   n'apparaît qu'une fois. Une page manquante est signalée.
+   Cliquez sur une page pour comparer le texte à la photo et le corriger.
+   Les mots à vérifier sont surlignés. « Aller au suivant » passe de l'un
+   à l'autre. « Ce mot est juste » l'accepte sur toutes les pages du livre.
+   Les fautes de lecture évidentes (« diffticile ») sont corrigées toutes seules.
+   Elles sont listées au-dessus du texte : « Annuler » remet le mot d'origine.
+   Les mots acceptés sont dans « Dictionnaire du livre » : retirez-y un mot
+   accepté par erreur.
+   Quand une page est bonne, cliquez sur « Valider la page » : elle passe en vert.
+   Les petits numéros de note en exposant sont retirés du texte.
+   Les astérisques restent : la note du bas de la page est placée juste après,
+   entre parenthèses. Exemple : Pompidou* (Premier ministre de 1962 à 1968).
+   Pour retirer une page du livre, cliquez sur « Supprimer » sous la page.
+   Elle va dans « Pages supprimées », en bas de la liste : « Récupérer » la remet.
+   Si vous transcrivez à nouveau le fichier, ses pages supprimées reviennent.
+
+5. Réglez ce qui est signalé dans « À régler avant de créer le document »
+   Pages en conflit : la même page existe en plusieurs versions qui ne disent
+   pas la même chose. Choisissez la bonne version pour chaque passage.
+   Page difficile à lire (main sur le texte, photo floue, bord coupé) :
+   photographiez-la à nouveau, puis cliquez sur « Reprendre la page » et
+   choisissez la nouvelle photo. Elle remplace l'ancienne.
+
+6. Cliquez sur « Créer le document Word »
+   Toutes les pages sont prises, sauf celles que vous décochez.
+   Pour un extrait, écrivez par exemple 12-40 dans « Seulement les pages ».
+
+Vos livres sont gardés : vous les retrouvez à la prochaine ouverture.
+Si vous fermez la fenêtre pendant une transcription, elle se termine quand même.
+Si vous éteignez l'ordinateur, elle recommence à la prochaine ouverture.
+
+
+BIEN FILMER OU PHOTOGRAPHIER : LE PLUS IMPORTANT
+-----------------------------------------------
+
+- En vidéo, restez immobile environ une seconde sur chaque page.
+- Une page à la fois, entière dans l'image, sans couper le bord du texte.
+- Laissez voir le numéro de page : il sert à ranger les pages.
+- Tenez le téléphone bien droit, à la verticale au-dessus de la page.
+- Bonne lumière, sans reflet. Pas de doigt sur le texte.
+- Réglez la vidéo du téléphone en 4K si possible.
+- Pour un gros livre, faites plusieurs vidéos. Si la même page est dans deux
+  vidéos, ce n'est pas grave.
+
+
+DANS WORD
+---------
+
+Le document ne contient que le texte du livre : ni page de titre, ni sommaire.
+
+Un chapitre n'a pas été reconnu ? Cliquez sur son titre dans Word,
+puis choisissez le style « Titre 1 » dans l'onglet Accueil.
+
+Créer le document une deuxième fois n'efface jamais le premier :
+le nouveau est numéroté (2), (3)...
+
+
+EN CAS DE PROBLÈME
+------------------
+
+« Python n'est pas installe »
+   Refaites l'étape 2 de l'installation, puis relancez « 1 - Installer ».
+
+« Il manque un composant gratuit de Microsoft »
+   Installez-le depuis https://aka.ms/vs/17/release/vc_redist.x64.exe
+   puis relancez « 1 - Installer ».
+
+Le raccourci du Bureau ne marche plus
+   Le dossier du logiciel a sans doute été déplacé.
+   Relancez « 1 - Installer » depuis son nouvel emplacement.
+
+« Une autre version du logiciel est encore ouverte »
+   Fermez sa fenêtre, attendez une minute, puis réessayez.
+
+« Impossible d'ouvrir cette vidéo »
+   Lisez-la d'abord sur l'ordinateur. Si elle ne se lit pas,
+   copiez-la à nouveau depuis le téléphone.
+
+Des pages manquent
+   Filmez ou photographiez ces pages et déposez-les dans le même livre :
+   elles se placent au bon endroit.
+
+Deux pages différentes ont été fusionnées
+   Cliquez sur la page, puis sur « Ce n'est pas la même page ».
+
+Une page est mal rangée
+   Cliquez sur la page et corrigez son numéro.
+
+Le texte est mauvais
+   Si vous avez du mal à lire la photo de la page, le logiciel aussi :
+   refilmez de plus près, avec plus de lumière.
+
+Le livre est écrit à la main
+   Ce logiciel lit les livres imprimés. Les manuscrits demandent un service
+   payant (voir ci-dessous).
+
+
+POUR LA PERSONNE QUI VOUS AIDE
+------------------------------
+
+Livres, copies des fichiers et documents Word : dossier « Livres transcrits »
+   du dossier personnel. C'est lui qu'il faut sauvegarder.
+   Avant une mise à jour des données, une copie de « bibliotheque.json » y est faite.
+   En cas de panne, le détail est dans « journal.txt », au même endroit.
+Un fichier à la fois, ou deux si l'ordinateur a au moins 8 cœurs.
+Sans fenêtre, depuis un terminal ouvert dans le dossier « programme » :
+   .venv\Scripts\python.exe retranscrire.py --help
+Manuscrits : cette commande avec --moteur claude et une clé API Claude (payante)
+   dans la variable ANTHROPIC_API_KEY. Les images sont alors envoyées à Anthropic.
+Page filmée couchée (vidéo) : cette commande avec --rotation 90 (ou 180, 270).

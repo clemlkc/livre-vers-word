@@ -1,0 +1,11 @@
+anthropic==2.25.0
+numpy==2.5.5
+onnxruntime==1.32.0
+opencv-python-headless==5.0.0.93
+pydantic==2.14.4
+pyspellchecker==0.9.1
+python-docx==1.2.0
+rapidocr==3.10.1
+pillow==13.0.0
+pillow-heif==1.9.0
+pypdfium2==5.16.0

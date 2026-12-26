@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Livre vers Word</title>
+  <link rel="icon" href="/interface/icone.ico" sizes="16x16 32x32 48x48 256x256">
+  <script src="/interface/theme.js"></script>
+  <link rel="stylesheet" href="/interface/style.css">
+  <script src="/interface/app.js" defer></script>
+</head>
+<body>
+  <header class="etagere">
+    <p class="nom">Livre vers Word</p>
+    <nav aria-label="Livres">
+      <button type="button" class="lien-espace" id="aller-espace"></button>
+      <h2>Mes livres</h2>
+      <ul id="liste-livres"></ul>
+      <button type="button" class="discret" id="nouveau-livre">Nouveau livre</button>
+    </nav>
+    <section class="file" id="file" aria-labelledby="titre-file" hidden>
+      <h2 id="titre-file">Transcriptions en cours</h2>
+      <ul id="liste-file"></ul>
+    </section>
+    <div class="reglages">
+      <button type="button" class="discret" id="theme"></button>
+      <button type="button" class="discret" id="chercher-maj">Rechercher une mise à jour</button>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <p class="bandeau erreur" id="hors-ligne" role="alert" hidden>
+      Le logiciel ne répond plus. Fermez cette fenêtre, puis relancez « Livre vers Word ».
+    </p>
+    <p class="bandeau erreur" id="message" role="alert" hidden>
+      <span id="message-texte"></span>
+      <button type="button" class="simple" id="message-fermer">Fermer</button>
+    </p>
+
+    <p id="chargement">Ouverture de vos livres…</p>
+
+    <div id="vue" hidden>
+      <div id="entete-espace">
+        <h1>Mon espace</h1>
+        <p class="aide">Les fichiers déposés ici attendent d'être rangés dans un livre.</p>
+      </div>
+
+      <div id="entete-livre" hidden>
+        <h1 class="hors-ecran" id="titre-vue"></h1>
+        <div class="champs-livre">
+          <div class="champ">
+            <label for="titre" id="label-titre">Titre du livre</label>
+            <input id="titre" type="text" maxlength="200" autocomplete="off">
+          </div>
+          <div class="champ">
+            <label for="langue">Langue du texte</label>
+            <select id="langue">
+              <option value="fr">Français</option>
+              <option value="en">Anglais</option>
+              <option value="es">Espagnol</option>
+              <option value="de">Allemand</option>
+              <option value="it">Italien</option>
+              <option value="pt">Portugais</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <section aria-labelledby="titre-videos">
+        <div class="ligne-titre">
+          <h2 id="titre-videos">Fichiers</h2>
+          <button type="button" class="principal" id="transcrire-tout" hidden></button>
+          <button type="button" id="creer-avec" hidden></button>
+        </div>
+        <ul id="liste-videos"></ul>
+        <div class="depot" id="depot">
+          <p id="depot-texte"></p>
+          <input type="file" id="fichiers" class="hors-ecran" accept="video/*,image/jpeg,image/png,.heic,.heif,.pdf,.mkv,.mts,.m4v" multiple tabindex="-1" aria-label="Fichiers à ajouter">
+          <button type="button" id="parcourir">Choisir des fichiers</button>
+        </div>
+      </section>
+
+      <section id="section-pages" aria-labelledby="titre-pages" hidden>
+        <div class="ligne-titre">
+          <h2 id="titre-pages">Pages</h2>
+          <p class="aide" id="resume-pages"></p>
+          <button type="button" id="ouvrir-dictionnaire" hidden>Dictionnaire du livre</button>
+        </div>
+        <div class="a-regler" id="a-regler" hidden>
+          <h3>À régler avant de créer le document</h3>
+          <ul id="liste-a-regler"></ul>
+          <input type="file" id="fichier-reprise" class="hors-ecran" accept="image/jpeg,image/png,.heic,.heif,.pdf,video/*" multiple tabindex="-1" aria-label="Nouvelle photo de la page">
+        </div>
+        <form class="choix" id="choix">
+          <button type="button" id="tout-cocher">Tout cocher</button>
+          <button type="button" id="tout-decocher">Tout décocher</button>
+          <div class="intervalle">
+            <label for="intervalle">Seulement les pages</label>
+            <input id="intervalle" type="text" placeholder="12-40, 55" autocomplete="off">
+            <button type="submit">Cocher ces pages</button>
+          </div>
+        </form>
+        <p class="aide" id="annonce" role="status"></p>
+        <div id="grille-pages"></div>
+        <section id="supprimees" aria-labelledby="titre-supprimees" hidden>
+          <h3 id="titre-supprimees" tabindex="-1"></h3>
+          <p class="aide">Elles ne sont ni affichées avec les autres, ni mises dans le document.</p>
+          <ul id="liste-supprimees"></ul>
+        </section>
+        <p class="aide" id="pages-vides"></p>
+      </section>
+
+      <div class="export" id="export" hidden>
+        <p id="export-etat" role="status"></p>
+        <button type="button" id="ouvrir-document" hidden>Ouvrir le document</button>
+        <button type="button" id="montrer-document" hidden>Montrer dans le dossier</button>
+        <button type="button" class="principal" id="creer-word"></button>
+      </div>
+
+      <p class="fin-livre" id="fin-livre" hidden>
+        <button type="button" class="simple" id="supprimer-livre">Supprimer ce livre</button>
+      </p>
+    </div>
+  </main>
+
+  <dialog id="lecteur" aria-labelledby="lecteur-titre">
+    <div class="lecteur-haut">
+      <h2 id="lecteur-titre"></h2>
+      <p id="lecteur-etat" role="status"></p>
+      <button type="button" id="page-precedente">Page précédente</button>
+      <button type="button" id="page-suivante">Page suivante</button>
+      <button type="button" id="lecteur-fermer">Fermer</button>
+    </div>
+    <div class="lecteur-corps">
+      <div class="lecteur-image">
+        <img id="lecteur-image" alt="" width="1080" height="1920" draggable="false">
+      </div>
+      <div class="lecteur-texte">
+        <div class="lecteur-reglages">
+          <div class="champ">
+            <label for="lecteur-numero">Numéro de page</label>
+            <input id="lecteur-numero" type="number" min="1" max="99999" inputmode="numeric">
+          </div>
+          <label class="case"><input type="checkbox" id="lecteur-incluse"> Mettre dans le document</label>
+          <button type="button" id="lecteur-valider"></button>
+          <button type="button" class="simple" id="lecteur-supprimer">Supprimer la page</button>
+        </div>
+        <div class="gene" id="lecteur-gene">
+          <p id="lecteur-gene-texte"></p>
+          <button type="button" id="lecteur-reprendre">Reprendre la page</button>
+          <button type="button" id="lecteur-accepter">Garder telle quelle</button>
+        </div>
+        <ul class="remarques" id="lecteur-remarques"></ul>
+        <section id="lecteur-corrections" aria-labelledby="titre-corrections">
+          <h3 id="titre-corrections">Corrigé automatiquement</h3>
+          <ul id="liste-corrections"></ul>
+        </section>
+        <label for="lecteur-contenu">Texte de la page</label>
+        <div class="editeur">
+          <div class="douteux" role="group" aria-label="Mots à vérifier">
+            <p id="douteux-nombre"></p>
+            <button type="button" id="douteux-suivant">Aller au suivant</button>
+            <button type="button" id="douteux-juste">Ce mot est juste</button>
+            <button type="button" class="simple" id="lecteur-dictionnaire">Dictionnaire</button>
+          </div>
+          <div class="zone">
+            <div id="surlignage" aria-hidden="true"></div>
+            <textarea id="lecteur-contenu" spellcheck="false" aria-describedby="douteux-nombre"></textarea>
+          </div>
+        </div>
+        <p id="lecteur-separee">
+          Vous avez séparé cette page de son double.
+          <button type="button" id="reunir">Fusionner à nouveau</button>
+        </p>
+        <section id="lecteur-versions" aria-labelledby="titre-versions">
+          <h3 id="titre-versions">Cette page existe en plusieurs versions</h3>
+          <p class="aide">Une seule version est gardée dans le document.</p>
+          <button type="button" id="versions-comparer"></button>
+          <ul id="liste-versions"></ul>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="fusion" aria-labelledby="fusion-titre">
+    <div class="lecteur-haut">
+      <h2 id="fusion-titre"></h2>
+      <p id="fusion-etat" role="status"></p>
+      <button type="button" id="fusion-passer">Passer cette page</button>
+      <button type="button" id="fusion-fermer">Fermer</button>
+    </div>
+    <div class="fusion-corps" id="fusion-corps"></div>
+    <div class="fusion-bas" id="fusion-bas">
+      <div class="fusion-tout" id="fusion-tout"></div>
+      <button type="button" class="principal" id="fusion-valider"></button>
+    </div>
+  </dialog>
+
+  <dialog id="dictionnaire" class="petite" aria-labelledby="dictionnaire-titre" aria-describedby="dictionnaire-aide">
+    <h2 id="dictionnaire-titre">Dictionnaire du livre</h2>
+    <p id="dictionnaire-aide">Ces mots sont acceptés sur toutes les pages du livre. Retirez un mot pour qu'il soit de nouveau surligné.</p>
+    <ul id="liste-mots"></ul>
+    <div class="boutons">
+      <button type="button" id="dictionnaire-fermer">Fermer</button>
+    </div>
+  </dialog>
+
+  <dialog id="maj" class="petite" aria-labelledby="maj-titre">
+    <h2 id="maj-titre">Mise à jour</h2>
+    <p id="maj-texte" role="status"></p>
+    <p id="maj-notes"></p>
+    <div class="boutons">
+      <button type="button" id="maj-fermer">Fermer</button>
+      <button type="button" class="principal" id="maj-installer">Installer la mise à jour</button>
+    </div>
+  </dialog>
+  <dialog id="confirmation" class="petite" aria-labelledby="confirmation-titre" aria-describedby="confirmation-texte">
+    <h2 id="confirmation-titre"></h2>
+    <p id="confirmation-texte"></p>
+    <div class="boutons">
+      <button type="button" id="confirmation-non">Annuler</button>
+      <button type="button" class="danger" id="confirmation-oui"></button>
+    </div>
+  </dialog>
+</body>
+</html>
